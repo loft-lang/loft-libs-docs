@@ -5,7 +5,7 @@
 // workload, with a hash of what they produced.
 //
 //     loft --interpret bench/bench.loft [--n N]         the interpreter
-//     loft --native-release bench/bench.loft [--n N]    compiled
+//     loft --ship bench/bench.loft [--n N]              compiled
 //     bench/.build/stats_rs [--n N]                     the pure-Rust twin (bench/bench.rs)
 //
 // One tab-separated line per routine: name, iterations, total µs, ns per op, the bytes (or
@@ -49,8 +49,8 @@ fn fnv(h0: integer, v: const vector<integer>) -> integer {
 /// FNV-1a-32 over the UTF-8 bytes of a text, one round per byte.
 fn fnv_text(h0: integer, s: text) -> integer {
   ft_h = h0;
-  for ft_i in 0..s.size() {
-    ft_h = ((ft_h ^ s.byte_at(ft_i)) * FNV_PRIME) & 0xFFFFFFFF;
+  for i in 0..s.size() {
+    ft_h = ((ft_h ^ s.byte_at(i)) * FNV_PRIME) & 0xFFFFFFFF;
   }
   ft_h
 }
@@ -85,12 +85,12 @@ fn slug_input(v: integer) -> text {
 /// ATX with closing hashes), a fenced block holding a line that is NOT a heading.
 fn headings_doc(v: integer) -> text {
   hd_out = "";
-  for hd_k in 0..122 {
-    hd_out += "## Section {hd_k} Overview {v}\n";
-    hd_out += "Intro paragraph line for section {hd_k}.\n";
+  for k in 0..122 {
+    hd_out += "## Section {k} Overview {v}\n";
+    hd_out += "Intro paragraph line for section {k}.\n";
     hd_out += "Second line of prose.\n";
     hd_out += "\n";
-    hd_out += "Setext Title {hd_k}\n";
+    hd_out += "Setext Title {k}\n";
     hd_out += "----------------\n";
     hd_out += "\n";
     hd_out += "- item one\n";
@@ -99,7 +99,7 @@ fn headings_doc(v: integer) -> text {
     hd_out += "```loft\n";
     hd_out += "# not a heading\n";
     hd_out += "```\n";
-    hd_out += "### Details {hd_k} ###\n";
+    hd_out += "### Details {k} ###\n";
     hd_out += "> quote line\n";
     hd_out += "| a | b |\n";
     hd_out += "Trailing prose.\n";
@@ -113,12 +113,12 @@ fn headings_doc(v: integer) -> text {
 /// a block quote, a comment, a rule, an indented code line and a tag link.
 fn render_doc(v: integer) -> text {
   rd_out = "";
-  for rd_k in 0..160 {
-    rd_out += "## Section {rd_k}: Overview {v}\n";
-    rd_out += "This paragraph opens section {rd_k} with **bold text**, `inline_code`, a [link](other.md#part) and\n";
+  for k in 0..160 {
+    rd_out += "## Section {k}: Overview {v}\n";
+    rd_out += "This paragraph opens section {k} with **bold text**, `inline_code`, a [link](other.md#part) and\n";
     rd_out += "*emphasis* that continues onto a second line with ~~struck~~ words & symbols < > \"quoted\".\n";
     rd_out += "\n";
-    rd_out += "Setext Heading {rd_k}\n";
+    rd_out += "Setext Heading {k}\n";
     rd_out += "------------------\n";
     rd_out += "\n";
     rd_out += "- first item with `code`\n";
@@ -129,21 +129,21 @@ fn render_doc(v: integer) -> text {
     rd_out += "2. ordered two\n";
     rd_out += "\n";
     rd_out += "```loft\n";
-    rd_out += "let x{rd_k} = {rd_k} < 3 && y > 2;\n";
+    rd_out += "let x{k} = {k} < 3 && y > 2;\n";
     rd_out += "```\n";
     rd_out += "| Name | Value | Note |\n";
     rd_out += "|:-----|:-----:|-----:|\n";
-    rd_out += "| a{rd_k} | **{rd_k}** | `x` |\n";
+    rd_out += "| a{k} | **{k}** | `x` |\n";
     rd_out += "| b | c | d |\n";
     rd_out += "\n";
-    rd_out += "> Quoted text for section {rd_k}\n";
+    rd_out += "> Quoted text for section {k}\n";
     rd_out += "> with a second line\n";
     rd_out += "\n";
     rd_out += "<!-- a comment -->\n";
     rd_out += "---\n";
-    rd_out += "    indented code line {rd_k}\n";
+    rd_out += "    indented code line {k}\n";
     rd_out += "\n";
-    rd_out += "Closing paragraph @P259 with <https://example.org/{rd_k}> text and ![img](pics/a.png).\n";
+    rd_out += "Closing paragraph @P259 with <https://example.org/{k}> text and ![img](pics/a.png).\n";
     rd_out += "\n";
   }
   rd_out
@@ -155,12 +155,12 @@ const INLINE_CALLS = 1000;
 
 fn bench_render_inline(n: integer) -> Row {
   bi_vars: vector<text> = [];
-  for bi_v in 0..4 { bi_vars += [inline_para(bi_v)]; }
+  for v in 0..4 { bi_vars += [inline_para(v)]; }
   bi_t0 = ticks();
   bi_sink = 0;
-  for bi_r in 0..n {
-    for bi_k in 0..INLINE_CALLS {
-      bi_out = markdown::render_inline(bi_vars[(bi_r + bi_k) & 3]?, "doc/claude", "/tag/", "/raw/");
+  for r in 0..n {
+    for k in 0..INLINE_CALLS {
+      bi_out = markdown::render_inline(bi_vars[(r + k) & 3]?, "doc/claude", "/tag/", "/raw/");
       bi_sink += bi_out.size();
     }
   }
@@ -176,12 +176,12 @@ const ESCAPE_CALLS = 10000;
 
 fn bench_html_escape(n: integer) -> Row {
   be_vars: vector<text> = [];
-  for be_v in 0..4 { be_vars += [escape_input(be_v)]; }
+  for v in 0..4 { be_vars += [escape_input(v)]; }
   be_t0 = ticks();
   be_sink = 0;
-  for be_r in 0..n {
-    for be_k in 0..ESCAPE_CALLS {
-      be_out = markdown::html_escape(be_vars[(be_r + be_k) & 3]?);
+  for r in 0..n {
+    for k in 0..ESCAPE_CALLS {
+      be_out = markdown::html_escape(be_vars[(r + k) & 3]?);
       be_sink += be_out.size();
     }
   }
@@ -197,12 +197,12 @@ const SLUG_CALLS = 10000;
 
 fn bench_slugify(n: integer) -> Row {
   bs_vars: vector<text> = [];
-  for bs_v in 0..4 { bs_vars += [slug_input(bs_v)]; }
+  for v in 0..4 { bs_vars += [slug_input(v)]; }
   bs_t0 = ticks();
   bs_sink = 0;
-  for bs_r in 0..n {
-    for bs_k in 0..SLUG_CALLS {
-      bs_out = markdown::slugify(bs_vars[(bs_r + bs_k) & 3]?);
+  for r in 0..n {
+    for k in 0..SLUG_CALLS {
+      bs_out = markdown::slugify(bs_vars[(r + k) & 3]?);
       bs_sink += bs_out.size();
     }
   }
@@ -216,11 +216,11 @@ fn bench_slugify(n: integer) -> Row {
 
 fn fnv_headings(hs: const vector<markdown::Heading>) -> integer {
   fh_h = FNV_OFFSET;
-  for fh_e in hs {
-    fh_lv: vector<integer> = [fh_e.level];
+  for e in hs {
+    fh_lv: vector<integer> = [e.level];
     fh_h = fnv(fh_h, fh_lv);
-    fh_h = fnv_text(fh_h, fh_e.text);
-    fh_h = fnv_text(fh_h, fh_e.slug);
+    fh_h = fnv_text(fh_h, e.text);
+    fh_h = fnv_text(fh_h, e.slug);
   }
   fh_h
 }
@@ -229,12 +229,12 @@ const HEADING_PASSES = 4;
 
 fn bench_extract_headings(n: integer) -> Row {
   bx_vars: vector<text> = [];
-  for bx_v in 0..4 { bx_vars += [headings_doc(bx_v)]; }
+  for v in 0..4 { bx_vars += [headings_doc(v)]; }
   bx_t0 = ticks();
   bx_sink = 0;
-  for bx_r in 0..n {
-    for bx_k in 0..HEADING_PASSES {
-      bx_out = markdown::extract_headings(bx_vars[(bx_r + bx_k) & 3]?);
+  for r in 0..n {
+    for k in 0..HEADING_PASSES {
+      bx_out = markdown::extract_headings(bx_vars[(r + k) & 3]?);
       bx_sink += len(bx_out);
     }
   }
@@ -248,11 +248,11 @@ fn bench_extract_headings(n: integer) -> Row {
 
 fn bench_render(n: integer) -> Row {
   br_vars: vector<text> = [];
-  for br_v in 0..4 { br_vars += [render_doc(br_v)]; }
+  for v in 0..4 { br_vars += [render_doc(v)]; }
   br_t0 = ticks();
   br_sink = 0;
-  for br_r in 0..n {
-    br_out = markdown::render(br_vars[br_r & 3]?, "doc/claude", "/tag/", "/raw/");
+  for r in 0..n {
+    br_out = markdown::render(br_vars[r & 3]?, "doc/claude", "/tag/", "/raw/");
     br_sink += br_out.size();
   }
   br_us = ticks() - br_t0;

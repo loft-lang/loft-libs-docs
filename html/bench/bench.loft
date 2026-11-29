@@ -5,7 +5,7 @@
 // workload, with a hash of what it produced.
 //
 //     loft --interpret bench/bench.loft [--n N]         the interpreter
-//     loft --native-release bench/bench.loft [--n N]    compiled
+//     loft --ship bench/bench.loft [--n N]              compiled
 //     bench/.build/stats_rs [--n N]                     the pure-Rust twin (bench/bench.rs)
 //
 // One tab-separated line per workload: name, iterations, total µs, ns per op, the bytes
@@ -36,8 +36,8 @@ const FNV_PRIME = 16777619;
 /// FNV-1a-32 over the UTF-8 bytes of a text, one round per byte.
 fn fnv_text(h0: integer, s: text) -> integer {
   ft_h = h0;
-  for ft_i in 0..s.size() {
-    ft_h = ((ft_h ^ s.byte_at(ft_i)) * FNV_PRIME) & 0xFFFFFFFF;
+  for i in 0..s.size() {
+    ft_h = ((ft_h ^ s.byte_at(i)) * FNV_PRIME) & 0xFFFFFFFF;
   }
   ft_h
 }
@@ -70,9 +70,9 @@ fn blob_input(v: integer) -> text {
 fn bench_escape(n: integer, name: text, vars: const vector<text>, calls: integer) -> Row {
   be_t0 = ticks();
   be_sink = 0;
-  for be_r in 0..n {
-    for be_k in 0..calls {
-      be_out = vars[(be_r + be_k) & 3]?.escape_html();
+  for r in 0..n {
+    for k in 0..calls {
+      be_out = vars[(r + k) & 3]?.escape_html();
       be_sink += be_out.size();
     }
   }
@@ -96,9 +96,9 @@ fn main() {
   if mn_n < 1 { mn_n = 1; }
   mn_short: vector<text> = [];
   mn_blob: vector<text> = [];
-  for mn_v in 0..4 {
-    mn_short += [short_input(mn_v)];
-    mn_blob += [blob_input(mn_v)];
+  for v in 0..4 {
+    mn_short += [short_input(v)];
+    mn_blob += [blob_input(v)];
   }
   println("routine\titers\tus\tns_op\tpx\tns_px\thash");
   print_row(bench_escape(mn_n, "escape_html", mn_short, 10000));
