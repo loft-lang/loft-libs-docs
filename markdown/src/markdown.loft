@@ -623,7 +623,7 @@ fn ahead_of(src: text) -> Ahead {
             top += 1;
         } else if c == ']' as integer && top > 0 {
             top -= 1;
-            close[open[top]] = p;
+            close[open[top] ?? 0] = p;
         }
     }
     paren: vector<integer> = [for _ in 0..n + 1 { n }];
@@ -631,8 +631,8 @@ fn ahead_of(src: text) -> Ahead {
     q = n - 1;
     while q >= 0 {
         c = src.byte_at(q);
-        paren[q] = if c == ')' as integer { q } else { paren[q + 1] };
-        angle[q] = if c == '>' as integer || c == ' ' as integer || c == '\n' as integer { q } else { angle[q + 1] };
+        paren[q] = if c == ')' as integer { q } else { paren[q + 1] ?? n };
+        angle[q] = if c == '>' as integer || c == ' ' as integer || c == '\n' as integer { q } else { angle[q + 1] ?? n };
         q = q - 1;
     }
     Ahead { close: close, paren: paren, angle: angle }
@@ -709,7 +709,7 @@ fn inline_at(src: text, base_dir: text, tag_url_prefix: text, image_url_prefix: 
                 ahead = ahead_of(src);
                 looked = true;
             }
-            close = ahead.angle[i + 1];
+            close = ahead.angle[i + 1] ?? n;
             ok = close < n && src.byte_at(close) == '>' as integer;
             if ok {
                 inner = src[i + 1..close];
@@ -735,11 +735,11 @@ fn inline_at(src: text, base_dir: text, tag_url_prefix: text, image_url_prefix: 
                 looked = true;
             }
             text_start = i + 2;
-            j = ahead.close[i + 1];
+            j = ahead.close[i + 1] ?? -1;
             if j >= 0 && j + 1 < n && src.byte_at(j + 1) == '(' as integer {
                 alt_text = src[text_start..j];
                 url_start = j + 2;
-                k = ahead.paren[url_start];
+                k = ahead.paren[url_start] ?? n;
                 if k < n {
                     raw = src[url_start..k];
                     url = url_part_of(raw);
@@ -826,11 +826,11 @@ fn inline_at(src: text, base_dir: text, tag_url_prefix: text, image_url_prefix: 
                 looked = true;
             }
             text_start = i + 1;
-            j = ahead.close[i];
+            j = ahead.close[i] ?? -1;
             if j >= 0 && j + 1 < n && src.byte_at(j + 1) == '(' as integer {
                 link_text = src[text_start..j];
                 url_start = j + 2;
-                k = ahead.paren[url_start];
+                k = ahead.paren[url_start] ?? n;
                 if k < n {
                     raw = src[url_start..k];
                     url = url_part_of(raw);
