@@ -99,6 +99,12 @@ literal text, and its `[label]: url` definition line as a paragraph of its own.
 default: markdown from an untrusted source cannot inject markup. It also means you cannot drop
 a `<div>` into a document and have it survive.
 
+**A link or image goes only where a page may follow.** A target that is a path, a `#` anchor,
+or an `http:`, `https:` or `mailto:` URL (and a `data:` URL for an image) is written as given;
+any other scheme — `javascript:`, `vbscript:`, a `data:` link — is written as `#`, so a click
+on a link from an untrusted source runs nothing.  Link text holds links at most 8 deep, past
+which it is plain text, and every input renders in time linear in its length.
+
 ## The one that surprises people — the apostrophe
 
 `markdown::html_escape` escapes four characters — `&`, `<`, `>`, `"` — and **not** the

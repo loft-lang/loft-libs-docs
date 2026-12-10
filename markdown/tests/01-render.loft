@@ -281,5 +281,29 @@ fn main() {
         assert(false, "extract_headings skip code-fenced");
     }
 
+    // ── link targets: only a scheme the page may follow ────────
+    must_contain(markdown::render("[x](javascript:alert(1))", "", "", ""), "href=\"#\"", "javascript: link");
+    must_contain(markdown::render("[x](JavaScript:alert(1))", "", "", ""), "href=\"#\"", "scheme case");
+    must_contain(markdown::render("[x](java\tscript:alert(1))", "", "", ""), "href=\"#\"", "tab in scheme");
+    must_contain(markdown::render("[x](data:text/html,x)", "", "", ""), "href=\"#\"", "data: link");
+    must_contain(markdown::render("<javascript://%0aalert(1)>", "", "", ""), "href=\"#\"", "javascript: autolink");
+    must_contain(markdown::render("![x](javascript:alert(1))", "", "", ""), "src=\"#\"", "javascript: image");
+    must_contain(markdown::render("![x](data:image/png;base64,AA)", "", "", ""), "src=\"data:image/png;base64,AA\"", "data: image kept");
+    must_contain(markdown::render("[x](https://a.b/c)", "", "", ""), "href=\"https://a.b/c\"", "https kept");
+    must_contain(markdown::render("[x](mailto:a@b.c)", "", "", ""), "href=\"mailto:a@b.c\"", "mailto kept");
+    must_contain(markdown::render("[x](a/b:c.md)", "", "", ""), "href=\"a/b:c.md\"", "a colon after a slash is a path");
+
+    // ── input of any shape renders in time linear in its length ─
+    deep = "";
+    for _ in 0..20000 { deep += "["; }
+    deep += "x";
+    for _ in 0..20000 { deep += "](u)"; }
+    must_contain(markdown::render(deep, "", "", ""), "<a href=\"u\">", "links nested 20000 deep");
+    for shape in ["[", "![", "[a](", "<", "<a"] {
+        many = "";
+        for _ in 0..50000 { many += shape; }
+        must_contain(markdown::render(many, "", "", ""), "<p>", "50000 times {shape}");
+    }
+
     println("ALL TESTS PASSED");
 }

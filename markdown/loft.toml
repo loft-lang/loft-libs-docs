@@ -1,6 +1,6 @@
 [package]
 name = "markdown"
-version = "0.2.6"
+version = "0.2.7"
 description = "Markdown-to-HTML rendering for loft — headings, inline spans, slugify, link rewriting."
 loft = ">=2026.7.2"
 api_compatible_with  = "0.1.0"   # oldest own release this is a drop-in for
