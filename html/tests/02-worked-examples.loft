@@ -10,6 +10,7 @@ use html::*;
 // idempotent: an already-escaped `&amp;` escapes again to `&amp;amp;`, which a browser
 // shows as the literal text "&amp;".  So keep the raw text in your data and escape where
 // it is written into HTML — never store the escaped form and escape it again on output.
+#test
 fn test_escaping_twice_shows_the_entity() {
   once = "Tom & Jerry".escape_html();
   assert(once == "Tom &amp; Jerry", "once: {once}");
@@ -20,6 +21,7 @@ fn test_escaping_twice_shows_the_entity() {
 // @HTM-002 — one escape serves every HTML text context: an element body, and an
 // attribute value in EITHER quoting style.  The apostrophe is escaped too, so a value
 // placed between single quotes cannot close its attribute and start another.
+#test
 fn test_a_single_quoted_attribute_stays_closed() {
   hostile = "x' onmouseover='alert(1)";
   attr = "<a title='{hostile.escape_html()}'>";
