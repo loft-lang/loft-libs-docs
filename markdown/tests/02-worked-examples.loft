@@ -10,6 +10,7 @@ use markdown::*;
 // `..` is resolved against the directory; an absolute URL, a root-relative `/path` and an
 // `#anchor` are left alone.  For a document that stands alone, pass "" and links stay as
 // written.
+#test
 fn test_base_dir_routes_relative_links_through_file() {
   assert(render("[o](other.md)\n", "", "", "") == "<p><a href=\"other.md\">o</a></p>",
          "base_dir \"\" leaves the link as written");
@@ -24,6 +25,7 @@ fn test_base_dir_routes_relative_links_through_file() {
 // @MKD-002 — `extract_headings` hands back a heading's RAW text, markup included, and the
 // slug `render` puts on the heading's `id`.  So a table of contents built from it links
 // exactly; run the text through `render_inline` when the entry should keep its emphasis.
+#test
 fn test_a_heading_is_raw_text_with_the_rendered_slug() {
   src = "## The *hard* way\n";
   h = extract_headings(src)[0];
@@ -37,6 +39,7 @@ fn test_a_heading_is_raw_text_with_the_rendered_slug() {
 // is enough for the element bodies the renderer writes, and not for a single-quoted
 // attribute: the value's own `'` closes it.  For markup you write yourself, use the
 // `html` package's `escape_html`, which escapes all five.
+#test
 fn test_the_apostrophe_is_left_alone() {
   assert(html_escape("a'b\"<&>") == "a'b&quot;&lt;&amp;&gt;", "four of the five");
   attr = "<a title='{html_escape("x' y='z")}'>";
