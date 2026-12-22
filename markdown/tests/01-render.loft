@@ -10,7 +10,7 @@
 use markdown;
 
 fn must_contain(haystack: text, needle: text, label: text) {
-    if haystack.find(needle) < 0 {
+    if haystack.find(needle) == null {
         println("FAIL: {label}");
         println("  needle: {needle}");
         println("  haystack: {haystack}");
@@ -19,7 +19,7 @@ fn must_contain(haystack: text, needle: text, label: text) {
 }
 
 fn must_not_contain(haystack: text, needle: text, label: text) {
-    if haystack.find(needle) >= 0 {
+    if haystack.find(needle) != null {
         println("FAIL: {label}");
         println("  unexpected needle: {needle}");
         println("  haystack: {haystack}");

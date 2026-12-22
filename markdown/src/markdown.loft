@@ -713,8 +713,8 @@ fn inline_at(src: text, base_dir: text, tag_url_prefix: text, image_url_prefix: 
             ok = close < n && src.byte_at(close) == '>' as integer;
             if ok {
                 inner = src[i + 1..close];
-                is_url = inner.find("://") >= 0;
-                is_email = !is_url && inner.find("@") >= 0;
+                is_url = inner.find("://") != null;
+                is_email = !is_url && inner.find("@") != null;
                 if is_url {
                     esc = html_escape(inner);
                     out += "<a href=\"{html_escape(safe_target(inner, false))}\">{esc}</a>";
