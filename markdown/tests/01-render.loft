@@ -36,6 +36,26 @@ fn must_eq(actual: text, expected: text, label: text) {
     }
 }
 
+// The milliseconds one render takes of `head`, `size` bytes of `unit`, and `tail`.
+fn render_ms(head: text, unit: text, tail: text, size: integer) -> integer {
+    src = head;
+    for _ in 0..size / unit.size() { src += unit; }
+    src += tail;
+    start = ticks();
+    out = markdown::render(src, "doc", "", "/raw/");
+    took = (ticks() - start) / 1000;
+    assert(out.size() > 0, "a render of {size} bytes of {unit} is empty");
+    took
+}
+
+// Four times the input takes about four times as long.  Time that grows with the square of the
+// length takes sixteen times, which the factor 8 tells apart on a slow machine as on a fast one.
+fn must_grow_linearly(head: text, unit: text, tail: text, label: text) {
+    small = render_ms(head, unit, tail, 160000);
+    large = render_ms(head, unit, tail, 640000);
+    assert(large <= small * 8 + 200, "{label}: 160 KB took {small} ms, 640 KB took {large} ms");
+}
+
 fn main() {
     // ── html_escape ────────────────────────────────────────
     must_eq(markdown::html_escape("a<b>&\"c"), "a&lt;b&gt;&amp;&quot;c", "html_escape");
@@ -304,6 +324,21 @@ fn main() {
         for _ in 0..50000 { many += shape; }
         must_contain(markdown::render(many, "", "", ""), "<p>", "50000 times {shape}");
     }
+    must_grow_linearly("", "<", ">", "many `<` before one `>`");
+    must_grow_linearly("[a](", "../", "x)", "a link of many `../` steps");
+    must_grow_linearly("[a](", "./", "x)", "a link of many `./` steps");
+    must_grow_linearly("![a](", "../", "x)", "an image of many `../` steps");
+    must_grow_linearly("![a](", "./", "x)", "an image of many `./` steps");
+
+    // ── an autolink holds no `<`; the steps of a path ──────────
+    must_eq(markdown::render_inline("<<http://a.b>", "", "", ""), "&lt;<a href=\"http://a.b\">http://a.b</a>", "`<` before an autolink");
+    must_eq(markdown::render_inline("a < b <c@d.e>", "", "", ""), "a &lt; b <a href=\"mailto:c@d.e\">c@d.e</a>", "a lone `<`, then an autolink");
+    must_eq(markdown::rewrite_link("././a.md", "x/y"), "/file/x/y/a.md", "`./` steps");
+    must_eq(markdown::rewrite_link("./../a.md#h", "x/y"), "/file/x/a.md#h", "`./` then `../`");
+    must_eq(markdown::rewrite_link("../../../a.md", "x/y"), "/file/a.md", "more `../` than directories");
+    must_eq(markdown::rewrite_link("../", "x/y"), "/file/x/", "only a `../`");
+    must_eq(markdown::rewrite_link("..", "x"), "/file/x/..", "`..` with no slash is a name");
+    must_eq(markdown::render_inline("![p](.././q.png)", "x/y", "", "/raw/"), "<img src=\"/raw/x/./q.png\" alt=\"p\">", "an image's `../`");
 
     println("ALL TESTS PASSED");
 }

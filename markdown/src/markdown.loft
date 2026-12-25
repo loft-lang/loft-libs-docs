@@ -573,21 +573,28 @@ fn rewrite_image(url: text, base_dir: text, image_url_prefix: text) -> text {
     if image_url_prefix == "" { return url; }
     is_abs = url.starts_with("http://") || url.starts_with("https://") || url.starts_with("data:") || url.starts_with("/");
     if is_abs { return url; }
-    cleaned = url;
-    while cleaned.starts_with("./") {
-        cl = cleaned.size();
-        cleaned = cleaned[2..cl];
+    "{image_url_prefix}{join_steps(url, base_dir)}"
+}
+
+// `path` joined onto `base_dir`: its leading `./` steps dropped, then each leading `../` step
+// taking one directory off `base_dir`.  The steps are walked by position, so a path of any
+// number of steps is cut once.
+fn join_steps(path: text, base_dir: text) -> text {
+    n = path.size();
+    at = 0;
+    while at + 1 < n && path.byte_at(at) == '.' as integer && path.byte_at(at + 1) == '/' as integer {
+        at = at + 2;
     }
     cur_base = base_dir;
-    while cleaned.starts_with("../") {
+    while at + 2 < n && path.byte_at(at) == '.' as integer && path.byte_at(at + 1) == '.' as integer
+        && path.byte_at(at + 2) == '/' as integer {
         cur_base = parent_dir(cur_base);
-        cl = cleaned.size();
-        cleaned = cleaned[3..cl];
+        at = at + 3;
     }
     if cur_base == "" {
-        return "{image_url_prefix}{cleaned}";
+        return path[at..n];
     }
-    "{image_url_prefix}{cur_base}/{cleaned}"
+    "{cur_base}/{path[at..n]}"
 }
 
 // Render only the INLINE constructs — bold, code, links, images — with no
@@ -603,8 +610,8 @@ LINK_NEST_MAX = 8;
 
 // The positions `render_inline` looks ahead to, found once for the whole text, so no `[`, `(`
 // or `<` rescans to the end of it: each `[`'s matching `]` (-1 when none), and from each position
-// the next `)` and the next byte that ends an autolink (`>`, a space or a line end), `n` when
-// none.
+// the next `)` and the next byte that ends an autolink (`>`, or a byte no autolink holds: `<`, a
+// space or a line end), `n` when none.
 struct Ahead {
     close: vector<integer>,
     paren: vector<integer>,
@@ -632,7 +639,7 @@ fn ahead_of(src: text) -> Ahead {
     while q >= 0 {
         c = src.byte_at(q);
         paren[q] = if c == ')' as integer { q } else { paren[q + 1] ?? n };
-        angle[q] = if c == '>' as integer || c == ' ' as integer || c == '\n' as integer { q } else { angle[q + 1] ?? n };
+        angle[q] = if c == '>' as integer || c == '<' as integer || c == ' ' as integer || c == '\n' as integer { q } else { angle[q + 1] ?? n };
         q = q - 1;
     }
     Ahead { close: close, paren: paren, angle: angle }
@@ -931,21 +938,7 @@ pub fn rewrite_link(url: text, base_dir: text) -> text {
         target = url[0..hash_at];
         anchor = url[hash_at..ulen];
     }
-    cleaned = target;
-    while cleaned.starts_with("./") {
-        cl = cleaned.size();
-        cleaned = cleaned[2..cl];
-    }
-    cur_base = base_dir;
-    while cleaned.starts_with("../") {
-        cur_base = parent_dir(cur_base);
-        cl = cleaned.size();
-        cleaned = cleaned[3..cl];
-    }
-    if cur_base == "" {
-        return "/file/{cleaned}{anchor}";
-    }
-    "/file/{cur_base}/{cleaned}{anchor}"
+    "/file/{join_steps(target, base_dir)}{anchor}"
 }
 
 fn parent_dir(p: text) -> text {
